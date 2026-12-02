@@ -41,9 +41,26 @@ nav svg{display:block;margin:0 auto 2px}
 .tabs{display:flex;gap:8px;margin-bottom:14px}.tabs .btn{padding:9px}
 .st{font-size:12px;border:1px solid var(--cy);color:var(--cy);border-radius:9px;padding:2px 8px}
 @media(prefers-reduced-motion:no-preference){.tile,.btn{transition:transform .15s}}
+.hero{padding:18px 18px 0;text-align:center}
+.hero h1{font-size:22px;font-weight:800;background:linear-gradient(90deg,#ffe9a8,#e3b45b,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mu);font-size:13px;margin-top:2px}
+#logo{display:flex;align-items:center;gap:7px}
+.tile{border:1.5px solid #e3b45bd0;border-radius:26px;background:radial-gradient(120% 90% at 50% 0,#244b8f,#10285a 45%,#0a1a3a);box-shadow:0 10px 24px #0007,0 0 0 1px #ffffff12 inset,0 0 22px #e3b45b2e;gap:2px;font-size:15px;overflow:hidden}
+.tile:after{content:"";position:absolute;inset:0 0 55%;background:linear-gradient(#ffffff22,transparent);pointer-events:none}
+.tile .ib{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#37d4ff3a,transparent 68%)}
+.tile svg,.ic svg,.prod .im svg{filter:drop-shadow(0 4px 5px #0009)}
+.hub{background:radial-gradient(circle,#1d4f9a,#0a1a3a);box-shadow:0 0 0 4px #0a1730,0 0 26px #37d4ffaa}
+.card,.prod{background:linear-gradient(160deg,#ffffff16,#ffffff06);box-shadow:0 6px 16px #0005}
+.ic{background:radial-gradient(circle at 30% 20%,#1d3f7c,#0b1b3a)}
+.btn{box-shadow:0 6px 16px #d49a3a40}
+nav{border-radius:22px 22px 0 0}
+nav a.on svg{filter:drop-shadow(0 0 6px var(--cy))}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#0a173099,#0a1730d4 80%),url(bg.webp) center/cover no-repeat}
+.tile{background:linear-gradient(160deg,#2a5db566,#0a1a3a8c);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);box-shadow:0 10px 24px #0006,0 0 0 1px #ffffff1c inset,0 0 20px #e3b45b2a}
+.card,.prod{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:linear-gradient(160deg,#ffffff1c,#0a173066)}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d49a3a"/></linearGradient></defs></svg>
-<header><b id="logo">سوق الشطرة</b><input id="q" placeholder="ابحث عن محل..." enterkeyhint="search"></header>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e8b94f"/><stop offset="1" stop-color="#b5751c"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cecff"/><stop offset="1" stop-color="#1b7fd0"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs></svg>
+<header><b id="logo"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#0b1b3a" stroke="url(#g)" stroke-width="1.6"/><path d="M12 5l4.5 12-4.5-2.8L7.5 17z" fill="url(#g)"/></svg>سوق الشطرة</b><input id="q" placeholder="ابحث عن محل..." enterkeyhint="search"></header>
 <main id="v"></main><nav id="nav"></nav><div id="toast"></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -53,25 +70,26 @@ const app=initializeApp({apiKey:"AIzaSyAzepN8_WQn4cG6V2i1nnMh_aiVRcevX5Y",authDo
 const auth=getAuth(app),db=getFirestore(app);
 // الفئات: [المعرف، الاسم، أيقونة SVG]
 const C=[
-["elec","إلكترونيات",'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'],
-["jewel","مجوهرات",'<circle cx="12" cy="15" r="5.5"/><path d="M9 4h6l2 3-5 4-5-4z"/>'],
-["fashion","أزياء",'<path d="M9 3l3 3 3-3 5 4-3 4-2-1v11H9V10l-2 1-3-4z"/>'],
-["sweets","حلويات",'<path d="M4 15h16l-2 5H6zM6 15c0-5 3-8 6-8s6 3 6 8M12 4v3"/>'],
-["furn","مفروشات",'<path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 13a2 2 0 014 0v2h10v-2a2 2 0 014 0v5H3zM6 18v2M18 18v2"/>'],
-["coffee","مقهى",'<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3c0 2 2 2 2 4M12 3c0 2 2 2 2 4"/>'],
-["perf","عطور",'<rect x="7" y="10" width="10" height="11" rx="3"/><path d="M10 10V7h4v3M11 4h2v3"/>'],
-["beauty","مستلزمات تجميل",'<rect x="9" y="11" width="6" height="9" rx="1"/><path d="M10 11V6l4-3v8"/>'],
-["food","مطاعم",'<path d="M7 3v8a2 2 0 004 0V3M9 3v18M17 3c-2 2-3 5-3 8h3v10"/>'],
-["grocery","بقالة وسوبرماركت",'<path d="M3 4h3l2 11h10l2-8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'],
-["phones","موبايلات",'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'],
-["toys","ألعاب أطفال",'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 12h.01M18 14h.01"/>']];
+["elec","إلكترونيات",'<path d="M24 8v8M32 8v8M40 8v8M24 48v8M32 48v8M40 48v8M8 24h8M8 32h8M8 40h8M48 24h8M48 32h8M48 40h8" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/><rect x="16" y="16" width="32" height="32" rx="7" fill="url(#c)"/><rect x="23" y="23" width="18" height="18" rx="3" fill="#0b1b3a"/><rect x="28" y="28" width="8" height="8" rx="1.5" fill="url(#g)"/>'],
+["jewel","مجوهرات",'<circle cx="32" cy="41" r="14" fill="none" stroke="url(#g)" stroke-width="6"/><path d="M22 8h20l7 10-17 17-17-17z" fill="url(#c)"/><path d="M22 8l10 27 10-27M15 18h34" stroke="#ffffffaa" stroke-width="1.6" fill="none"/>'],
+["fashion","أزياء",'<path d="M25 6h6l1 9 1-9h6l3 17-5 6 12 29H14l12-29-5-6z" fill="url(#g)"/><path d="M26 29l6 4 6-4" stroke="#0b1b3a88" stroke-width="2" fill="none"/><path d="M22 56l6-24M42 56l-6-24" stroke="#0b1b3a44" stroke-width="2"/>'],
+["sweets","حلويات",'<path d="M8 38h48v14a4 4 0 01-4 4H12a4 4 0 01-4-4z" fill="url(#g)"/><path d="M12 26h40v12H12z" fill="#fbe9c4"/><path d="M12 26c0-9 8-13 20-13s20 4 20 13z" fill="url(#c)"/><circle cx="32" cy="9" r="4.5" fill="#ff6b81"/>'],
+["furn","مفروشات",'<rect x="13" y="18" width="38" height="18" rx="7" fill="url(#c)"/><rect x="6" y="30" width="52" height="17" rx="8" fill="url(#g)"/><rect x="12" y="46" width="5" height="9" rx="1.5" fill="#b5751c"/><rect x="47" y="46" width="5" height="9" rx="1.5" fill="#b5751c"/>'],
+["coffee","مقهى",'<path d="M22 6c-4 5 4 7 0 13M32 6c-4 5 4 7 0 13M42 6c-4 5 4 7 0 13" stroke="url(#c)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M46 31h4a7 7 0 010 14h-5" fill="none" stroke="url(#g)" stroke-width="5"/><path d="M10 26h38v14a15 15 0 01-15 15h-8A15 15 0 0110 40z" fill="url(#g)"/><path d="M10 30h38" stroke="#0b1b3a55" stroke-width="3"/>'],
+["perf","عطور",'<rect x="14" y="26" width="36" height="31" rx="10" fill="url(#r)"/><rect x="22" y="18" width="20" height="10" rx="2" fill="#0b1b3a" stroke="url(#g)" stroke-width="2"/><rect x="27" y="6" width="10" height="12" rx="2" fill="url(#g)"/><path d="M20 35c0 8 2 14 6 16" stroke="#ffffff88" stroke-width="3" stroke-linecap="round" fill="none"/>'],
+["beauty","مستلزمات تجميل",'<rect x="20" y="34" width="24" height="23" rx="3" fill="url(#g)"/><rect x="24" y="26" width="16" height="10" fill="#0b1b3a" stroke="url(#g)" stroke-width="1.5"/><path d="M25 26V12l14-7v21z" fill="url(#r)"/>'],
+["food","مطاعم",'<path d="M6 46h52v5H6z" fill="url(#g)"/><path d="M11 46a21 21 0 0142 0z" fill="url(#c)"/><circle cx="32" cy="18" r="4.5" fill="url(#g)"/><path d="M19 40a13 13 0 0113-13" stroke="#ffffffaa" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+["grocery","بقالة وسوبرماركت",'<path d="M6 10h8l6 30h30l6-22H18" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M19 18h37l-5 18H23z" fill="url(#c)"/><circle cx="26" cy="50" r="5" fill="url(#g)"/><circle cx="46" cy="50" r="5" fill="url(#g)"/>'],
+["phones","موبايلات",'<rect x="17" y="4" width="30" height="56" rx="8" fill="url(#g)"/><rect x="21.5" y="10" width="21" height="40" rx="3.5" fill="#0b1b3a"/><rect x="21.5" y="10" width="21" height="40" rx="3.5" fill="url(#c)" opacity=".55"/><circle cx="32" cy="55" r="2" fill="#0b1b3a"/>'],
+["toys","ألعاب أطفال",'<path d="M16 22h32a10 10 0 0110 10l-2 14a6 6 0 01-10 3l-5-6H23l-5 6a6 6 0 01-10-3L6 32a10 10 0 0110-10z" fill="url(#g)"/><path d="M20 30v9M15.5 34.5h9" stroke="#0b1b3a" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="31" r="3" fill="#0b1b3a"/><circle cx="49" cy="38" r="3" fill="#0b1b3a"/>']];
 const $=s=>document.querySelector(s),v=$("#v");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=n=>Number(n).toLocaleString("en")+" د.ع";
 const cat=id=>C.find(c=>c[0]==id);
-const ico=(id,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${cat(id)?.[2]||""}</svg>`;
+const ico=(id,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64">${cat(id)?.[2]||""}</svg>`;
 const wa=(p,t)=>`https://wa.me/964${String(p).replace(/^0/,"")}?text=${encodeURIComponent(t)}`;
-const ADMIN_WA="07800032543";
+const ADMIN_WA="SNHS90";
+const waAdmin=t=>/^0\d{10}$/.test(ADMIN_WA)?wa(ADMIN_WA,t):`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(t)}`;
 const L=k=>{try{return localStorage[k]||""}catch{return ""}};
 const ST={new:"جديد",prep:"قيد التجهيز",done:"مكتمل",cancel:"ملغي"};
 let U=null,P=null,cart=[],cur={prods:{},shop:null};
@@ -84,7 +102,7 @@ const shopCard=s=>`<a class="card" href="#/s/${s.id}"><div class="ic">${ico(s.ca
 const resize=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);let d=c.toDataURL("image/webp",.72);if(!d.startsWith("data:image/webp"))d=c.toDataURL("image/jpeg",.7);r(d)};i.src=URL.createObjectURL(f)});
 
 const pages={
-home:async()=>`<section class="map"><div class="hub"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z" fill="url(#g)"/></svg></div>${C.map(c=>`<a class="tile" href="#/c/${c[0]}">${ico(c[0],54)}<span>${c[1]}</span></a>`).join("")}</section>`,
+home:async()=>`<div class="hero"><h1>تسوّق من محلات الشطرة</h1><p>كل ما تحتاجه من محلات مدينتك في تطبيق واحد</p></div><section class="map"><div class="hub"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z" fill="url(#g)"/></svg></div>${C.map(c=>`<a class="tile" href="#/c/${c[0]}"><span class="ib">${ico(c[0],66)}</span><span>${c[1]}</span></a>`).join("")}</section>`,
 cats:async()=>`<div class="pad"><h2>الفئات</h2>${C.map(c=>`<a class="card" href="#/c/${c[0]}"><div class="ic">${ico(c[0],34)}</div><b>${c[1]}</b></a>`).join("")}</div>`,
 c:async id=>{const l=(await shopsOf()).filter(s=>s.cat==id);return`<div class="pad"><h2>${cat(id)?.[1]||""}</h2>${l.map(shopCard).join("")||'<p class="mu">لا توجد محلات في هذه الفئة بعد. كن أول من يفتح محلاً!</p><a class="btn o" href="#/mine">افتح محلك</a>'}</div>`},
 f:async t=>{t=decodeURIComponent(t||"");const l=(await shopsOf()).filter(s=>(s.name+" "+(s.desc||"")).includes(t));return`<div class="pad"><h2>نتائج: ${esc(t)}</h2>${l.map(shopCard).join("")||'<p class="mu">لم نجد محلاً بهذا الاسم.</p>'}</div>`},
@@ -108,7 +126,7 @@ const ap=s.status=="approved";
 const ps=(await getDocs(collection(db,"shops",U.uid,"products"))).docs.map(x=>({id:x.id,...x.data()}));
 const os=ap?(await getDocs(query(collection(db,"orders"),where("shopId","==",U.uid)))).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.ts?.toMillis?.()||0)-(a.ts?.toMillis?.()||0)):[];
 const vm=`تأكيد ملكية الرقم لمحل «${s.name}»\nكود التحقق: ${s.code}`;
-return`<div class="pad"><h2>لوحة محلي</h2>${ap?"":`<div class="card" style="display:block;border-color:var(--cy)"><b>محلك بانتظار التأكيد</b><small>أرسل الكود <b>${esc(s.code)}</b> إلى الإدارة على واتساب من نفس رقمك المسجل، ليتأكد أنك صاحب الرقم، وبعدها يظهر محلك للزبائن. يمكنك إضافة موادك من الآن.</small><a class="btn s" target="_blank" href="${wa(ADMIN_WA,vm)}">أرسل الكود على واتساب</a></div>`}<form data-f="editshop"><input name="name" value="${esc(s.name)}" required><input name="phone" value="${esc(s.phone)}" required><textarea name="desc" rows="2">${esc(s.desc||"")}</textarea><button class="btn o">حفظ بيانات المحل</button></form>
+return`<div class="pad"><h2>لوحة محلي</h2>${ap?"":`<div class="card" style="display:block;border-color:var(--cy)"><b>محلك بانتظار التأكيد</b><small>أرسل الكود <b>${esc(s.code)}</b> إلى الإدارة على واتساب من نفس رقمك المسجل، ليتأكد أنك صاحب الرقم، وبعدها يظهر محلك للزبائن. يمكنك إضافة موادك من الآن.</small><a class="btn s" target="_blank" href="${waAdmin(vm)}">أرسل الكود على واتساب</a></div>`}<form data-f="editshop"><input name="name" value="${esc(s.name)}" required><input name="phone" value="${esc(s.phone)}" required><textarea name="desc" rows="2">${esc(s.desc||"")}</textarea><button class="btn o">حفظ بيانات المحل</button></form>
 ${ap?`<h2>طلبات الزبائن (${os.filter(o=>o.status=="new").length} جديد)</h2>${os.map(o=>`<div class="card" style="display:block"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a><small>${esc(o.addr||"")}</small>${o.lat?`<a class="btn s o" target="_blank" href="https://maps.google.com/?q=${Number(o.lat)},${Number(o.lng)}">الموقع على الخريطة</a>`:""}<small>${o.items.map(i=>esc(i.n)+" ×"+i.q).join("، ")}</small><b class="pr">${money(o.total)}</b> <span class="st">${ST[o.status]}</span><div>${o.status=="new"?`<button class="btn s" data-a="os" data-id="${o.id}" data-v="prep">بدء التجهيز</button>`:""}${o.status=="prep"?`<button class="btn s" data-a="os" data-id="${o.id}" data-v="done">تم التسليم</button>`:""}${["new","prep"].includes(o.status)?`<button class="btn s o" data-a="os" data-id="${o.id}" data-v="cancel">إلغاء</button>`:""}</div></div>`).join("")||'<p class="mu">لا توجد طلبات بعد.</p>'}`:""}
 <h2>إضافة مادة</h2><form data-f="addprod"><input name="name" placeholder="اسم المادة" required><input name="price" type="number" min="0" placeholder="السعر بالدينار" required><input name="desc" placeholder="وصف قصير"><input name="img" type="file" accept="image/*"><button class="btn">إضافة المادة</button></form>
 <h2>موادي (${ps.length})</h2>${ps.map(p=>`<div class="card"><div style="flex:1"><b>${esc(p.name)}</b><small class="pr">${money(p.price)}</small><button class="btn s o" data-a="av" data-id="${p.id}" data-v="${p.avail?0:1}">${p.avail?"متوفر ✔ (اضغط للإيقاف)":"نفدت (اضغط للتوفير)"}</button><button class="btn s o" data-a="del" data-id="${p.id}">حذف</button></div></div>`).join("")}</div>`},
